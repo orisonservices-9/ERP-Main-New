@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import api from '../api';
 import { useAuth } from '../context/AuthContext';
+import { ListSkeleton } from '../components/Skeletons';
 
 const TABS = ['Profile', 'Journey', 'Fees', 'Academics', 'Attendance', 'Documents'];
 
@@ -34,7 +35,7 @@ const JourneyTab = ({ studentId, student }) => {
       setTimeline({ events: [], count: 0, failed: true });
     });
   }, [studentId, student]);
-  if (!timeline) return <div className="flex justify-center py-20 text-slate-400"><Loader2 className="h-6 w-6 animate-spin" /></div>;
+  if (!timeline) return <ListSkeleton />;
   return <section className="overflow-hidden rounded-[26px] border border-slate-100 bg-white shadow-[0_18px_50px_rgba(15,23,42,.06)]">
     <header className="flex flex-col gap-4 border-b border-slate-100 bg-gradient-to-r from-slate-950 via-indigo-950 to-violet-900 p-6 text-white sm:flex-row sm:items-end sm:justify-between">
       <div><div className="flex flex-wrap items-center gap-2"><span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[12px] font-bold uppercase tracking-wider text-indigo-100"><Activity className="h-3.5 w-3.5"/>Connected student journey</span>{timeline.is_preview && <span className="rounded-full bg-amber-300/15 px-3 py-1 text-[12px] font-bold uppercase tracking-wider text-amber-200">Preview data</span>}</div><h2 className="mt-3 font-poppins text-[22px] font-bold">One timeline for every school interaction</h2><p className="mt-1 text-[13px] text-indigo-100/65">Admissions, attendance, fees, assessments, homework, transport, communication and support appear in date order.</p></div>
@@ -93,7 +94,7 @@ const StudentProfile = () => {
       </div>
 
       {!detail ? (
-        <div className="flex items-center justify-center py-24 text-[#999]"><Loader2 className="w-6 h-6 animate-spin" /></div>
+        <ListSkeleton />
       ) : (
         <>
           {tab === 'Profile' && <ProfileEditTab detail={detail} />}

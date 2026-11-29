@@ -93,22 +93,26 @@ export const SearchBar = ({ placeholder = 'Search...', className = '', value, on
   </div>
 );
 
-export const Field = ({ label, placeholder, value, select, type = 'text', options = [], onChange, name }) => (
+export const Field = ({ label, placeholder, value, select, type = 'text', options = [], onChange, name }) => {
+  // Link the visible label to its field so screen readers announce it (and clicking the label focuses the field).
+  const fieldId = React.useId();
+  return (
   <div>
-    {label && <label className="block text-[12px] font-bold uppercase tracking-[0.08em] text-slate-500 mb-2">{label}</label>}
+    {label && <label htmlFor={fieldId} className="block text-[12px] font-bold uppercase tracking-[0.08em] text-slate-500 mb-2">{label}</label>}
     <div className="relative">
       {select ? (
-        <select value={onChange ? value : undefined} defaultValue={onChange ? undefined : value} name={name} onChange={onChange} className="appearance-none w-full h-11 rounded-xl bg-white border border-slate-200 px-3.5 pr-9 text-[13px] font-medium text-slate-700 shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-50 focus:border-indigo-200 transition">
+        <select id={fieldId} value={onChange ? value : undefined} defaultValue={onChange ? undefined : value} name={name} onChange={onChange} className="appearance-none w-full h-11 rounded-xl bg-white border border-slate-200 px-3.5 pr-9 text-[13px] font-medium text-slate-700 shadow-sm focus:outline-none focus:ring-4 focus:ring-indigo-50 focus:border-indigo-200 transition">
           {value && <option>{value}</option>}
           {options.map((o) => <option key={o}>{o}</option>)}
         </select>
       ) : (
-        <input type={type} placeholder={placeholder} value={onChange ? (value || '') : undefined} defaultValue={onChange ? undefined : value} name={name} onChange={onChange} className="w-full h-11 rounded-xl bg-white border border-slate-200 px-3.5 text-[13px] font-medium text-slate-700 shadow-sm placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-indigo-50 focus:border-indigo-200 transition" />
+        <input id={fieldId} type={type} placeholder={placeholder} value={onChange ? (value || '') : undefined} defaultValue={onChange ? undefined : value} name={name} onChange={onChange} className="w-full h-11 rounded-xl bg-white border border-slate-200 px-3.5 text-[13px] font-medium text-slate-700 shadow-sm placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-indigo-50 focus:border-indigo-200 transition" />
       )}
-      {select && <ChevronDown className="w-4 h-4 text-[#aaa] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />}
+      {select && <ChevronDown aria-hidden="true" className="w-4 h-4 text-[#aaa] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />}
     </div>
   </div>
-);
+  );
+};
 
 export const Table = ({ columns, children }) => (
   <table className="w-full text-left">

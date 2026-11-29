@@ -178,7 +178,7 @@ const AdminDashboard = () => {
 
       <section className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
         <div className="rounded-[24px] border border-slate-200/70 bg-white p-6 shadow-[0_14px_40px_rgba(15,23,42,0.055)] xl:col-span-7">
-          <div className="flex items-start justify-between"><div><p className="text-[12px] font-bold uppercase tracking-[0.15em] text-indigo-500">Management queue</p><h2 className="mt-1 font-poppins text-[19px] font-bold tracking-[-0.03em] text-slate-950">Today’s priority actions</h2><p className="mt-1 text-[12px] text-slate-400">Highest-impact issues, automatically ranked from live records.</p></div><button onClick={reload} className="rounded-xl border border-slate-200 p-2 text-slate-400 transition hover:text-indigo-600"><RefreshCw className="h-4 w-4" /></button></div>
+          <div className="flex items-start justify-between"><div><p className="text-[12px] font-bold uppercase tracking-[0.15em] text-indigo-500">Management queue</p><h2 className="mt-1 font-poppins text-[19px] font-bold tracking-[-0.03em] text-slate-950">Today’s priority actions</h2><p className="mt-1 text-[12px] text-slate-400">Highest-impact issues, automatically ranked from live records.</p></div><button aria-label="Refresh" onClick={reload} className="rounded-xl border border-slate-200 p-2 text-slate-400 transition hover:text-indigo-600"><RefreshCw className="h-4 w-4" /></button></div>
           <div className="mt-5 divide-y divide-slate-100">
             {(data?.priorities || []).map((item, index) => {
               const department = priorityDepartment(item);

@@ -85,7 +85,7 @@ const Sidebar = ({ collapsed = false, mobileOpen = false, onClose = () => {}, on
                   <span data-icon={item.key} className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition ${groupActive ? 'bg-white/15' : 'bg-white/[0.06]'}`}>
                     <Icon className={`w-4 h-4 ${groupActive ? 'text-white' : 'text-white/[0.6] group-hover:text-white'}`} />
                   </span>
-                  {!compact && <span className="flex-1 text-left truncate">{t(item.label)}</span>}
+                  {!compact && <span title={t(item.label)} className="flex-1 break-words text-left leading-snug">{t(item.label)}</span>}
                   {!compact && item.children && <ChevronUp className={`w-4 h-4 shrink-0 text-white/40 transition-transform duration-200 ${isOpen ? '' : 'rotate-180'}`} />}
                 </button>
                 {item.children && isOpen && (

@@ -31,7 +31,7 @@ import { Notifications, Communications } from './pages/modules/Comms';
 import VisitorManagement, { PublicVisitorPass } from './pages/modules/VisitorManagement';
 import Transport from './pages/modules/TransportManagement';
 import { QuestionBank, LeaveReports } from './pages/modules/Academics2';
-import { BiometricManagement } from './pages/modules/HR';
+import { BiometricAttendance } from './pages/modules/BiometricAttendance';
 import { HRPayroll } from './pages/modules/HRPayrollLive';
 import { MultiBranch, SettingsPage } from './pages/modules/System';
 import HallTicketsManagement from './pages/HallTicketsManagement';
@@ -41,6 +41,7 @@ import { canAccessPath, firstRolePath } from './roleAccess';
 import { FeedbackHost } from './components/AppFeedback';
 import PlatformApp from './platform/PlatformApp';
 import SupportDesk from './pages/SupportDesk';
+import { ParentMessages, PtmPlanner, ClassDiary, DirectorApprovals } from './pages/modules/ConnectedFlows';
 
 const AccessDenied = () => (
   <Layout>
@@ -166,7 +167,7 @@ function AppRoutes() {
       <Route path="/visitor/log" element={P(<VisitorManagement mode="log" />, 'visitor')} />
       <Route path="/question-bank" element={P(<QuestionBank />, 'question')} />
       <Route path="/hr-payroll" element={P(<HRPayroll />, 'hr')} />
-      <Route path="/biometric" element={P(<BiometricManagement />, 'biometric')} />
+      <Route path="/biometric" element={P(<BiometricAttendance />, 'biometric')} />
       <Route path="/multi-branch" element={P(<RoleModuleRedirect moduleKey="multibranch" adminPath="/multi-branch/overview" />, 'multibranch')} />
       <Route path="/multi-branch/overview" element={P(<MultiBranch mode="overview" />, 'multibranch')} />
       <Route path="/multi-branch/directory" element={P(<MultiBranch mode="directory" />, 'multibranch')} />
@@ -182,6 +183,10 @@ function AppRoutes() {
       <Route path="/hostel" element={P(<Hostel />, 'hostel')} />
       <Route path="/events" element={P(<EventsGallery />, 'events')} />
       <Route path="/surveys" element={P(<Surveys />, 'surveys')} />
+      <Route path="/parent-messages" element={P(<ParentMessages />, 'parent_messages')} />
+      <Route path="/ptm" element={P(<PtmPlanner />, 'ptm')} />
+      <Route path="/class-diary" element={P(<ClassDiary />, 'class_diary')} />
+      <Route path="/approvals" element={P(<DirectorApprovals />, 'approvals')} />
       <Route path="/support" element={P(<SupportDesk />, 'support')} />
 
       <Route path="*" element={<Navigate to="/" replace />} />

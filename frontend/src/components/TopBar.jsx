@@ -80,7 +80,7 @@ const TopBar = () => {
   const empty = results && visibleResultCount === 0;
 
   return (
-    <header className={`sticky top-0 z-30 px-4 sm:px-6 lg:px-8 ${isDashboard ? 'pt-5' : 'pt-3'}`}>
+    <header className={`sticky top-0 z-30 bg-[#F7F8FC]/95 pb-2 px-4 backdrop-blur-md sm:px-6 lg:px-8 ${isDashboard ? 'pt-5' : 'pt-3'}`}>
       <div className={`flex items-center justify-between gap-5 border border-white/80 bg-white/[0.9] px-5 shadow-[0_12px_32px_rgba(30,41,59,0.07)] backdrop-blur-xl ${isDashboard ? 'min-h-[78px] rounded-2xl py-3' : 'min-h-[58px] rounded-xl py-2'}`}>
         <div className="flex min-w-0 items-center gap-3">
           <button type="button" onClick={() => window.dispatchEvent(new Event('orison-open-menu'))} aria-label="Open menu" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 lg:hidden"><Menu className="h-5 w-5" /></button>

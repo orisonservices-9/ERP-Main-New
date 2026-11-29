@@ -53,7 +53,7 @@ const ProfileEditTab = ({ detail }) => {
       <div className="bg-[#fafafa] rounded-2xl border border-gray-100 py-8 flex flex-col items-center">
         <div className="relative">
           <img src={s.avatar} alt={s.name} className="w-24 h-24 rounded-full object-cover border-4 border-white shadow" />
-          <button className="absolute bottom-1 right-1 w-7 h-7 rounded-full bg-[#5B5FEF] flex items-center justify-center border-2 border-white"><Pencil className="w-3 h-3 text-white" /></button>
+          <button aria-label="Edit" className="absolute bottom-1 right-1 w-7 h-7 rounded-full bg-[#5B5FEF] flex items-center justify-center border-2 border-white"><Pencil className="w-3 h-3 text-white" /></button>
         </div>
         <h3 className="font-poppins text-[18px] font-bold text-[#1a1a1a] mt-3">{s.name}</h3>
         <p className="text-[13px] text-[#8a8a8a]">Admission No: {s.admission_no || '—'}</p>

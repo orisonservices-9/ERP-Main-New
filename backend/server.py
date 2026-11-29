@@ -6696,6 +6696,7 @@ async def verify_parent_otp(request: ParentOtpVerify, http_request: Request):
         'name': (existing or {}).get('name') or first.get('parent_name') or first.get('father_name') or first.get('guardian_name') or 'Parent',
         'email': (existing or {}).get('email', ''), 'relationship': (existing or {}).get('relationship', 'Guardian'),
         'alternate_mobile': (existing or {}).get('alternate_mobile', ''),
+        'occupation': (existing or {}).get('occupation', ''), 'emergency_name': (existing or {}).get('emergency_name', ''), 'emergency_mobile': (existing or {}).get('emergency_mobile', ''),
         'address': (existing or {}).get('address') or first.get('address', ''),
         'preferred_language': (existing or {}).get('preferred_language', 'English'),
         'push_notifications': (existing or {}).get('push_notifications', True),
@@ -6717,7 +6718,7 @@ async def get_parent_profile(payload: dict = Depends(get_parent_current)):
 @api_router.put('/parent/me')
 async def update_parent_profile(update: dict, payload: dict = Depends(get_parent_current)):
     account = await parent_session(payload)
-    allowed = {'name', 'email', 'relationship', 'alternate_mobile', 'address', 'preferred_language', 'push_notifications', 'whatsapp_updates', 'email_updates'}
+    allowed = {'name', 'email', 'relationship', 'occupation', 'alternate_mobile', 'emergency_name', 'emergency_mobile', 'address', 'preferred_language', 'push_notifications', 'whatsapp_updates', 'email_updates'}
     changes = {key: update[key] for key in allowed if key in update}
     changes['updated'] = datetime.utcnow().isoformat()
     await db.parent_accounts.update_one({'id': account['id']}, {'$set': changes})
@@ -6772,8 +6773,9 @@ async def parent_student_attendance(student_id: str, month: str = '', date_from:
 
 @api_router.get('/parent/students/{student_id}/results')
 async def parent_student_results(student_id: str, payload: dict = Depends(get_parent_current)):
-    await owned_student(student_id, payload)
-    card = await report_card(student_id, published_only=True, role='admin')
+    student, _ = await owned_student(student_id, payload)
+    # called as a plain function, so the campus must be passed in (the header default is not a string here)
+    card = await report_card(student_id, published_only=True, role='admin', x_branch_id=student.get('branch_id') or 'BR-MAIN')
     signal = clean(await db.academic_signals.find_one({'student_id': student_id})) or {}
     assessments = {}
     for mark in card.get('marks', []):
@@ -6999,9 +7001,37 @@ async def submit_parent_leave(student_id: str, request: dict, payload: dict = De
         'branch_id': branch_id,
         'audit_history': [{'at': now, 'by': f"Parent · {account.get('name', '')}", 'action': 'Leave request submitted'}],
     }
-    await db.leaves.insert_one(record)
+    await db.leaves.insert_one(record.copy())  # a copy: insert_one adds a database _id that cannot be sent back to the app
     await add_event('info', 'Parent leave request', f"{student.get('name', '')} requested {record['leave_type']}.")
     return record
+
+@api_router.get('/parent/students/{student_id}/leave')
+async def parent_leave_history(student_id: str, payload: dict = Depends(get_parent_current)):
+    student, _ = await owned_student(student_id, payload)
+    branch_id = student.get('branch_id') or 'BR-MAIN'
+    rows = await db.leaves.find(branch_scope(branch_id, {'person_type': 'Student', 'person_id': student_id})).sort('submitted_at', -1).to_list(500)
+    return [{key: value for key, value in clean(row).items() if key != 'audit_history'} for row in rows]
+
+@api_router.put('/parent/students/{student_id}/leave/{leave_id}/cancel')
+async def parent_cancel_leave(student_id: str, leave_id: str, payload: dict = Depends(get_parent_current)):
+    student, account = await owned_student(student_id, payload)
+    branch_id = student.get('branch_id') or 'BR-MAIN'
+    query = branch_scope(branch_id, {'id': leave_id, 'person_type': 'Student', 'person_id': student_id})
+    leave = await db.leaves.find_one(query)
+    if not leave:
+        raise HTTPException(status_code=404, detail='Leave request not found.')
+    if leave.get('status') != 'Pending':
+        raise HTTPException(status_code=409, detail='Only a pending leave request can be cancelled. Please contact the school office.')
+    now = datetime.utcnow().isoformat(); who = f"Parent · {account.get('name', '')}"
+    await db.leaves.update_one(query, {'$set': {'status': 'Cancelled', 'cancelled_at': now, 'cancelled_by': who, 'cancellation_reason': 'Cancelled by parent'},
+                                       '$push': {'audit_history': {'at': now, 'by': who, 'action': 'Leave cancelled'}}})
+    return {'ok': True, 'status': 'Cancelled', 'cancelled_at': now}
+
+@api_router.get('/parent/students/{student_id}/help-requests')
+async def parent_help_history(student_id: str, payload: dict = Depends(get_parent_current)):
+    _, account = await owned_student(student_id, payload)
+    rows = await db.help_requests.find({'parent_id': account['id'], 'student_id': student_id}).sort('created_at', -1).to_list(500)
+    return [clean(row) for row in rows]
 
 async def hall_ticket_fee_status(student_id: str, branch_id: str = 'BR-MAIN'):
     unpaid = [clean(row) for row in await db.fees.find(branch_scope(branch_id, {'student_id': student_id, 'due': {'$gt': 0}})).to_list(500)]
@@ -7078,7 +7108,7 @@ async def submit_parent_help_request(student_id: str, request: dict, payload: di
         'id': f"{'CB' if kind == 'School callback' else 'APP'}-{uuid.uuid4().hex[:10].upper()}",
         'kind': kind, 'category': str(request.get('category') or 'General'),
         'description': str(request.get('description') or '').strip(), 'priority': str(request.get('priority') or 'Normal'),
-        'preferred_time': request.get('preferred_time'), 'attachment_name': request.get('attachment_name'),
+        'preferred_time': request.get('preferred_time'), 'attachment_name': request.get('attachment_name'), 'attachment_url': str(request.get('attachment_url') or ''),
         'student_id': student_id, 'student_name': student.get('name', ''),
         'parent_id': account['id'], 'parent_name': request.get('parent_name') or account.get('name', ''),
         'mobile': normalize_mobile(request.get('mobile') or account.get('mobile', '')),

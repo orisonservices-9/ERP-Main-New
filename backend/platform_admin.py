@@ -1846,7 +1846,19 @@ def describe_products(lines: List[dict]) -> str:
 
 
 # ---- school location, photos taken at the school, and travel between schools
-MAP_HOSTS = ('google.com', 'goo.gl', 'openstreetmap.org', 'apple.com', 'bing.com')
+MAP_HOSTS = ('google.com', 'goo.gl', 'share.google', 'g.co', 'openstreetmap.org', 'apple.com', 'bing.com')
+_URL_IN_TEXT = re.compile(r'https?://\S+', re.I)
+
+
+def map_host_ok(host: str) -> bool:
+    """Google Maps links come from many hosts: google.com, google.co.in (any country), maps.app.goo.gl, share.google."""
+    if any(host == h or host.endswith('.' + h) for h in MAP_HOSTS):
+        return True
+    labels = host.split('.')
+    if 'google' not in labels:
+        return False
+    tail = labels[labels.index('google') + 1:]  # what follows "google": a country ending such as co.in or ae
+    return 1 <= len(tail) <= 2 and all(len(part) <= 3 for part in tail)
 PHOTO_DIR = Path(__file__).parent / 'private_uploads' / 'leads'  # never served as static files; only through the authenticated endpoint
 MAX_PHOTO_BYTES = 10 * 1024 * 1024
 MAX_PHOTOS_PER_LEAD = 20
@@ -1886,9 +1898,14 @@ def location_fields(values: dict) -> dict:
         if typed:  # "17.385, 78.4867" typed instead of a link
             lat, lng, url = float(typed.group(1)), float(typed.group(2)), ''
         elif url:
+            # A share from Google Maps often arrives as "School name, area https://maps.app.goo.gl/…": keep only the link.
+            if not url.lower().startswith(('http://', 'https://')):
+                found_link = _URL_IN_TEXT.search(url)
+                if found_link:
+                    url = found_link.group(0).rstrip('.,);')
             parts = urlparse(url)
             host = (parts.hostname or '').lower()
-            if parts.scheme not in ('http', 'https') or len(url) > 500 or not any(host == h or host.endswith('.' + h) for h in MAP_HOSTS):
+            if parts.scheme not in ('http', 'https') or len(url) > 2000 or not map_host_ok(host):
                 raise HTTPException(422, 'Paste a Google Maps link (google.com/maps or maps.app.goo.gl), or type the coordinates like 17.385, 78.4867.')
             found = coords_in_url(url)
             if found and lat is None and lng is None:

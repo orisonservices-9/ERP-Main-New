@@ -9,6 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../../api';
 import { filterRows, downloadCSV, isActiveStudentOn, printPage } from '../../utils';
 import { useAuth } from '../../context/AuthContext';
+import { ListSkeleton } from '../../components/Skeletons';
 
 export const ViewExam = () => {
   const navigate = useNavigate();
@@ -47,7 +48,7 @@ export const ViewExam = () => {
           </select>
           <SearchBar placeholder="Search scheduled exams..." value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
-        {loading ? <div className="flex justify-center py-10 text-[#999]"><Loader2 className="w-6 h-6 animate-spin" /></div> : (
+        {loading ? <ListSkeleton /> : (
           <Table columns={[{label:'Exam'},{label:'Assigned group'},{label:'Coverage'},{label:'Schedule'},{label:'Status'},{label:'', align:'right'}]}>
             {rows.map((e) => (
               <tr key={e.id} onClick={() => setSelectedExam(e)} className="group cursor-pointer border-b border-slate-100 last:border-0 hover:bg-indigo-50/45">
@@ -64,7 +65,7 @@ export const ViewExam = () => {
         )}
       </Card>
       {selectedExam && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm" onMouseDown={() => setSelectedExam(null)}><div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white shadow-[0_30px_90px_rgba(15,23,42,0.32)]" onMouseDown={(event) => event.stopPropagation()}>
-        <div className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-900 p-7 text-white"><button type="button" onClick={() => setSelectedExam(null)} className="absolute right-5 top-5 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"><X className="h-4 w-4" /></button><Badge color="blue" className="border-white/15 bg-white/10 text-indigo-100">{selectedExam.status}</Badge><h3 className="mt-4 font-poppins text-[25px] font-bold tracking-[-0.04em]">{selectedExam.title}</h3><p className="mt-1 text-[13px] text-indigo-100/70">Assigned to {selectedExam.class_name} · Section {selectedExam.section || '—'}</p></div>
+        <div className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-900 p-7 text-white"><button aria-label="Close" type="button" onClick={() => setSelectedExam(null)} className="absolute right-5 top-5 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"><X className="h-4 w-4" /></button><Badge color="blue" className="border-white/15 bg-white/10 text-indigo-100">{selectedExam.status}</Badge><h3 className="mt-4 font-poppins text-[25px] font-bold tracking-[-0.04em]">{selectedExam.title}</h3><p className="mt-1 text-[13px] text-indigo-100/70">Assigned to {selectedExam.class_name} · Section {selectedExam.section || '—'}</p></div>
         <div className="space-y-6 p-7">
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{[
             [CalendarClock, 'Exam date', selectedExam.date || 'Not set'], [Clock3, 'Time', selectedExam.start_time && selectedExam.end_time ? `${selectedExam.start_time} – ${selectedExam.end_time}` : 'Not set'], [MapPin, 'Room', selectedExam.room || 'Not assigned'], [FileText, 'Component', selectedExam.assessment_component || 'Theory'],
@@ -191,7 +192,7 @@ export const Results = () => {
         </div>
       </section>
       <div id="student-performance-register"><Card title="Student performance register" subtitle={`${data.exam_title} • Every subject appears once • ${rows.length} students`}>
-        {loading ? <div className="flex justify-center py-10 text-[#999]"><Loader2 className="w-6 h-6 animate-spin" /></div> : (
+        {loading ? <ListSkeleton /> : (
           <Table columns={[{label:'Rank'},{label:'Roll No'},{label:'Student'}, ...resultSubjects.map((subject) => ({ label: subject, align: 'center' })), {label:'Total'},{label:'Percentage'},{label:'Grade'},{label:'Result'}]}>
             {rows.map((r) => (
               <tr key={r.student_id || r.roll || r.name} className="border-b border-slate-100 last:border-0 hover:bg-indigo-50/35">
@@ -366,7 +367,7 @@ export const ReportCard = () => {
       {studentsLoaded && <Card className="mb-5" title={`Students in ${selectedClass} — ${selectedSection}`} subtitle={`${filteredStudents.length} active student${filteredStudents.length === 1 ? '' : 's'} found. Open only the report card you need.`}>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{filteredStudents.map((item) => { const observation = observationRecords.find((record) => record.student_id === item.id); return <div key={item.id} className={`rounded-2xl border p-4 transition hover:border-indigo-200 hover:shadow-md ${selectedStudent === item.id ? 'border-indigo-300 bg-indigo-50 ring-4 ring-indigo-50' : 'border-slate-100 bg-white'}`}><div className="flex min-w-0 items-center gap-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-100 to-violet-100 font-poppins text-[14px] font-bold text-indigo-700">{(item.name || 'S').slice(0, 1)}</span><div className="min-w-0 flex-1"><p className="truncate text-[13px] font-bold text-slate-900">{item.name}</p><p className="mt-1 text-[12px] font-semibold uppercase tracking-wider text-slate-400">{item.roll ? `Roll ${item.roll}` : `Admission ${item.admission_no || item.id}`}</p></div><Badge color={['Recorded','Validated'].includes(observation?.status) ? 'green' : 'amber'}>{observation?.status || 'Not recorded'}</Badge></div><button type="button" onClick={() => chooseStudent(item.id)} className="mt-4 w-full rounded-xl bg-indigo-600 px-3 py-2.5 text-[12px] font-bold text-white">Open report</button></div>; })}{filteredStudents.length === 0 && <div className="col-span-full rounded-2xl border border-amber-200 bg-amber-50 p-5 text-[13px] font-semibold text-amber-800">No active students are assigned to this Class and Section.</div>}</div>
       </Card>}
-      {loadingCard && <div className="flex justify-center py-12 text-[#999]"><Loader2 className="h-7 w-7 animate-spin" /></div>}
+      {loadingCard && <ListSkeleton />}
       {data && selectedReportExam && !loadingCard && <TraditionalReportCard data={{ ...data, marks, exams, selected_exam_id: selectedReportExam }} subjects={subjects} subjectAssessment={subjectAssessment} subjectAverage={subjectAverage} />}
       {false && data && !loadingCard && <>
         <div className="mb-6 overflow-hidden rounded-[28px] bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-900 p-6 text-white shadow-[0_24px_60px_rgba(49,46,129,0.24)]">

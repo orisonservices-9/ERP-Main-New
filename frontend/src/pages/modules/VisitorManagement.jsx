@@ -43,7 +43,7 @@ const EmptyState = ({ icon: Icon, title, copy }) => (
 const Notice = ({ notice, close }) => notice && (
   <div className={`mb-5 flex items-center gap-3 rounded-2xl border px-4 py-3 text-[13px] font-semibold ${notice.type === 'success' ? 'border-emerald-100 bg-emerald-50 text-emerald-700' : 'border-amber-100 bg-amber-50 text-amber-700'}`}>
     {notice.type === 'success' ? <CheckCircle2 className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}{notice.text}
-    <button onClick={close} className="ml-auto"><X className="h-4 w-4" /></button>
+    <button aria-label="Close" onClick={close} className="ml-auto"><X className="h-4 w-4" /></button>
   </div>
 );
 
