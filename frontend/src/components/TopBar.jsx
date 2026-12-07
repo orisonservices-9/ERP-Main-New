@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  Bell, BookOpen, Building2, ChevronDown, Command, GraduationCap, Loader2, LogOut,
+  Bell, BookOpen, Building2, ChevronDown, ChevronRight, Command, GraduationCap, Loader2, LogOut,
   Languages, Menu, Moon, Search, Settings, ShieldCheck, Sun, Users,
 } from 'lucide-react';
 import api from '../api';
@@ -79,55 +79,53 @@ const TopBar = () => {
   ) : 0;
   const empty = results && visibleResultCount === 0;
 
+  const iconBtn = 'relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#E6E6EA] bg-white text-[#3A3A44] transition hover:bg-[#F5F5F7] hover:text-[#15151A]';
+  const crumbs = isDashboard ? [] : [workspaceSection, workspaceTitle].filter((item, index, list) => item && item !== 'School workspace' && list.indexOf(item) === index);
+
   return (
-    <header className={`sticky top-0 z-30 bg-[#F7F8FC]/95 pb-2 px-4 backdrop-blur-md sm:px-6 lg:px-8 ${isDashboard ? 'pt-5' : 'pt-3'}`}>
-      <div className={`flex items-center justify-between gap-5 border border-white/80 bg-white/[0.9] px-5 shadow-[0_12px_32px_rgba(30,41,59,0.07)] backdrop-blur-xl ${isDashboard ? 'min-h-[78px] rounded-2xl py-3' : 'min-h-[58px] rounded-xl py-2'}`}>
+    <header className="sticky top-0 z-30 rounded-t-[24px] bg-white/95 px-4 pb-1 pt-3 backdrop-blur-md sm:px-6 lg:px-7 lg:pt-4">
+      <div className="flex min-h-[58px] items-center justify-between gap-4 rounded-[18px] border border-[#ECECEF] bg-white px-3 py-2 sm:px-4">
         <div className="flex min-w-0 items-center gap-3">
-          <button type="button" onClick={() => window.dispatchEvent(new Event('orison-open-menu'))} aria-label="Open menu" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 lg:hidden"><Menu className="h-5 w-5" /></button>
-          <div className="min-w-0">
+          <button type="button" onClick={() => window.dispatchEvent(new Event('orison-open-menu'))} aria-label="Open menu" className={`${iconBtn} lg:hidden`}><Menu className="h-[18px] w-[18px]" /></button>
           {isDashboard ? (
-            <>
-              <div className="mb-1 flex items-center gap-2">
-                <span className="flex h-5 items-center gap-1.5 rounded-full bg-emerald-50 px-2 text-[12px] font-bold uppercase tracking-[0.12em] text-emerald-700">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Campus live
-                </span>
-                <span className="hidden text-[12px] font-semibold uppercase tracking-[0.12em] text-slate-300 xl:inline">{dashboardMeta.badge}</span>
-              </div>
-              <h1 className="truncate font-poppins text-[19px] font-bold text-slate-900 lg:text-[21px]">
-                Welcome back, {auth?.name || 'Admin'} <span aria-hidden="true">👋</span>
-              </h1>
-              <p className="hidden text-[13px] text-slate-400 sm:block">{dashboardMeta.subtitle}</p>
-            </>
-          ) : (
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-[#4F46E5] sm:flex">
-                <ShieldCheck className="h-4 w-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-[12px] font-semibold text-slate-400">{t(workspaceSection)}</p>
-                <h1 className="truncate font-poppins text-[16px] font-bold leading-6 text-slate-900" title={t(workspaceTitle)}>{t(workspaceTitle)}</h1>
-              </div>
+            <div className="min-w-0">
+              <h1 className="truncate text-[16px] font-semibold text-[#15151A] sm:text-[17px]">Welcome back, {auth?.name || 'Admin'}</h1>
+              <p className="hidden truncate text-[12.5px] text-[#8E8E98] sm:block">{dashboardMeta.subtitle}</p>
             </div>
+          ) : (
+            <nav aria-label="Breadcrumb" className="min-w-0">
+              <ol className="flex min-w-0 items-center gap-1.5 text-[13.5px]">
+                <li className="hidden shrink-0 sm:block"><button onClick={() => go('/dashboard')} className="text-[#8E8E98] hover:text-[#15151A]">Orison</button></li>
+                {crumbs.map((item, index) => {
+                  const last = index === crumbs.length - 1;
+                  return (
+                    <li key={item} className={`flex min-w-0 items-center gap-1.5 ${last ? '' : 'hidden sm:flex'}`}>
+                      <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-[#B4B4BC] sm:block" />
+                      <h1 className={`truncate ${last ? 'font-semibold text-[#15151A]' : 'text-[#8E8E98]'}`} title={t(item)}>{t(item)}</h1>
+                    </li>
+                  );
+                })}
+              </ol>
+            </nav>
           )}
-          </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-2" ref={boxRef}>
-          {branches.length > 0 && <label className="relative hidden 2xl:block"><Building2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-500" /><select value={activeBranch?.id || 'BR-MAIN'} onChange={(event) => { const branch = branches.find((item) => item.id === event.target.value); if (branch) { setActiveBranch({ id: branch.id, name: branch.name, code: branch.code }); window.location.reload(); } }} className="h-10 max-w-[210px] appearance-none rounded-xl border border-indigo-100 bg-indigo-50/70 pl-9 pr-8 text-[12px] font-semibold text-indigo-900 outline-none focus:ring-4 focus:ring-indigo-50">{branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}</select><ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-indigo-400" /></label>}
-          <button type="button" onClick={() => window.dispatchEvent(new Event('orison-open-palette'))} aria-label="Search" title="Search (Ctrl K)" className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-indigo-100 hover:bg-indigo-50 hover:text-[#4F46E5] xl:hidden"><Search className="h-[17px] w-[17px]" /></button>
+          {branches.length > 0 && <label className="relative hidden 2xl:block"><Building2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#55555F]" /><select aria-label="School branch" value={activeBranch?.id || 'BR-MAIN'} onChange={(event) => { const branch = branches.find((item) => item.id === event.target.value); if (branch) { setActiveBranch({ id: branch.id, name: branch.name, code: branch.code }); window.location.reload(); } }} className="h-10 max-w-[210px] appearance-none rounded-full border border-[#E6E6EA] bg-white pl-9 pr-8 text-[13px] font-medium text-[#15151A] outline-none focus:ring-4 focus:ring-black/5">{branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}</select><ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8E8E98]" /></label>}
           {auth?.role !== 'fee_manager' && <div className="relative hidden xl:block">
-            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E8E98]" />
             <input
               value={q}
               onChange={(event) => setQ(event.target.value)}
               placeholder={searchPlaceholder}
-              className="h-10 w-[230px] rounded-xl border border-slate-200 bg-slate-50/80 pl-10 pr-11 text-[13px] text-slate-700 outline-none transition placeholder:text-slate-400 focus:w-[290px] focus:border-indigo-200 focus:bg-white focus:ring-4 focus:ring-indigo-50"
+              aria-label="Search"
+              className="h-10 w-[220px] rounded-full border border-[#E6E6EA] bg-[#F7F7F9] pl-10 pr-11 text-[13px] text-[#15151A] outline-none transition placeholder:text-[#9A9AA3] focus:w-[280px] focus:bg-white focus:ring-4 focus:ring-black/5"
             />
-            <span className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-md border border-slate-200 bg-white px-1.5 py-1 text-[12px] font-semibold text-slate-400"><Command className="h-2.5 w-2.5" />K</span>
+            <span className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-md border border-[#E6E6EA] bg-white px-1.5 py-0.5 text-[11px] font-semibold text-[#8E8E98]"><Command className="h-2.5 w-2.5" />K</span>
             {(results || loading) && q.trim() && (
-              <div className="absolute right-0 top-12 max-h-[420px] w-[370px] overflow-y-auto rounded-2xl border border-slate-100 bg-white p-2 shadow-[0_22px_55px_rgba(15,23,42,0.16)]">
-                {loading && <div className="flex items-center gap-2 px-4 py-5 text-[13px] text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Searching your school...</div>}
-                {!loading && empty && <div className="px-4 py-8 text-center text-[13px] text-slate-400">No results for “{q}”</div>}
+              <div className="absolute right-0 top-12 max-h-[420px] w-[370px] overflow-y-auto rounded-2xl border border-[#ECECEF] bg-white p-2 shadow-[0_22px_55px_rgba(16,16,24,0.14)]">
+                {loading && <div className="flex items-center gap-2 px-4 py-5 text-[13px] text-[#6B6B75]"><Loader2 className="h-4 w-4 animate-spin" /> Searching your school...</div>}
+                {!loading && empty && <div className="px-4 py-8 text-center text-[13px] text-[#8E8E98]">No results for “{q}”</div>}
                 {!loading && results && (
                   <div className="space-y-2">
                     {canAccessPath(auth?.role, '/students/profile', 'student') && results.students.length > 0 && <ResultGroup title="Students" icon={Users}>{results.students.map((student) => <ResultButton key={student.id} onClick={() => go(`/students/profile?id=${student.id}`)} title={student.name} copy={`${student.class_name} • ${student.id}`} />)}</ResultGroup>}
@@ -138,38 +136,38 @@ const TopBar = () => {
               </div>
             )}
           </div>}
+          <button type="button" onClick={() => window.dispatchEvent(new Event('orison-open-palette'))} aria-label="Search" title="Search (Ctrl K)" className={`${iconBtn} ${auth?.role !== 'fee_manager' ? 'xl:hidden' : ''}`}><Search className="h-[17px] w-[17px]" /></button>
 
           <label className="relative hidden xl:block" title={t('Language')}>
-            <Languages className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <Languages className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#55555F]" />
             <select aria-label={t('Language')} value={lang} onChange={(event) => setLang(event.target.value)}
-              className="h-10 appearance-none rounded-xl border border-slate-200 bg-white pl-8 pr-3 text-[13px] font-semibold text-slate-600 outline-none hover:border-indigo-100 focus:ring-2 focus:ring-indigo-100">
+              className="h-10 appearance-none rounded-full border border-[#E6E6EA] bg-white pl-9 pr-4 text-[13px] font-medium text-[#3A3A44] outline-none hover:bg-[#F5F5F7] focus:ring-4 focus:ring-black/5">
               {Object.entries(LANGUAGES).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
             </select>
           </label>
-          <button onClick={toggleTheme} aria-label={dark ? t('Light mode') : t('Dark mode')} title={dark ? t('Light mode') : t('Dark mode')}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:-translate-y-0.5 hover:border-indigo-100 hover:bg-indigo-50 hover:text-[#4F46E5]">
+          <button onClick={toggleTheme} aria-label={dark ? t('Light mode') : t('Dark mode')} title={dark ? t('Light mode') : t('Dark mode')} className={`${iconBtn} hidden sm:flex`}>
             {dark ? <Sun className="h-[17px] w-[17px]" /> : <Moon className="h-[17px] w-[17px]" />}
           </button>
           {canOpen('notifications') && (
-            <button onClick={() => go('/notifications')} aria-label="Open notifications" className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:-translate-y-0.5 hover:border-indigo-100 hover:bg-indigo-50 hover:text-[#4F46E5]">
+            <button onClick={() => go('/notifications')} aria-label="Open notifications" className={iconBtn}>
               <Bell className="h-[17px] w-[17px]" />
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#635BFF] px-1 text-[12px] font-bold text-white ring-2 ring-white">4</span>
+              <span className="absolute right-[9px] top-[9px] h-2 w-2 rounded-full bg-[var(--ui-accent)] ring-2 ring-white" />
             </button>
           )}
-          {canOpen('settings') && <button onClick={() => go('/settings')} aria-label="Open settings" className="hidden h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:-translate-y-0.5 hover:border-indigo-100 hover:bg-indigo-50 hover:text-[#4F46E5] 2xl:flex"><Settings className="h-[17px] w-[17px]" /></button>}
 
           <div className="relative">
-            <button onClick={() => setMenuOpen((value) => !value)} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-1.5 pr-2.5 transition hover:border-indigo-200">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#4F46E5] via-[#6366F1] to-[#8B5CF6] text-[12px] font-bold text-white shadow-sm">{initials}</span>
-              <div className="hidden text-left 2xl:block"><p className="max-w-[110px] truncate text-[13px] font-bold text-slate-800">{auth?.name || 'Admin'}</p><p className="text-[12px] capitalize text-slate-400">{(auth?.role || '').replaceAll('_', ' ')}</p></div>
-              <ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition ${menuOpen ? 'rotate-180' : ''}`} />
+            <button onClick={() => setMenuOpen((value) => !value)} aria-label="Account menu" aria-expanded={menuOpen} className="flex items-center gap-2 rounded-full border border-[#E6E6EA] bg-white p-1 pr-2.5 transition hover:bg-[#F5F5F7]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--ui-accent)] text-[12px] font-semibold text-white">{initials}</span>
+              <span className="hidden max-w-[120px] truncate text-[13px] font-semibold text-[#15151A] 2xl:block">{auth?.name || 'Admin'}</span>
+              <ChevronDown className={`h-3.5 w-3.5 text-[#8E8E98] transition ${menuOpen ? 'rotate-180' : ''}`} />
             </button>
             {menuOpen && (
-              <div className="absolute right-0 top-12 w-60 overflow-hidden rounded-2xl border border-slate-100 bg-white p-2 shadow-[0_22px_55px_rgba(15,23,42,0.16)]">
-                <div className="rounded-xl bg-gradient-to-br from-slate-900 to-slate-800 px-3 py-3 text-white"><p className="text-[13px] font-semibold">{auth?.name || 'Admin'}</p><p className="mt-1 flex items-center gap-1.5 text-[12px] text-white/60"><ShieldCheck className="h-3 w-3 text-emerald-400" /> Verified staff session</p></div>
-                <div className="mt-2 px-3 xl:hidden"><p className="mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold text-slate-500"><Languages className="h-3.5 w-3.5" />{t('Language')}</p><div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">{Object.entries(LANGUAGES).map(([code, label]) => <button key={code} onClick={() => setLang(code)} className={`rounded-lg px-1 py-1.5 text-[12px] font-semibold ${lang === code ? 'bg-white text-[#4F46E5] shadow-sm' : 'text-slate-500'}`}>{label}</button>)}</div></div>
+              <div className="absolute right-0 top-12 w-64 overflow-hidden rounded-2xl border border-[#ECECEF] bg-white p-2 shadow-[0_22px_55px_rgba(16,16,24,0.14)]">
+                <div className="flex items-center gap-3 rounded-xl bg-[#F5F5F7] px-3 py-3"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--ui-accent)] text-[12px] font-semibold text-white">{initials}</span><div className="min-w-0"><p className="truncate text-[13.5px] font-semibold text-[#15151A]">{auth?.name || 'Admin'}</p><p className="flex items-center gap-1.5 text-[12px] capitalize text-[#6B6B75]"><ShieldCheck className="h-3 w-3 text-[#55555F]" />{(auth?.role || '').replaceAll('_', ' ')}</p></div></div>
+                <div className="mt-2 px-1 xl:hidden"><p className="mb-1.5 flex items-center gap-1.5 px-2 text-[12px] font-medium text-[#6B6B75]"><Languages className="h-3.5 w-3.5" />{t('Language')}</p><div className="grid grid-cols-3 gap-1 rounded-full bg-[#F3F3F5] p-1">{Object.entries(LANGUAGES).map(([code, label]) => <button key={code} onClick={() => setLang(code)} className={`rounded-full px-1 py-1.5 text-[12px] font-semibold ${lang === code ? 'bg-white text-[#15151A] shadow-sm' : 'text-[#6B6B75]'}`}>{label}</button>)}</div></div>
+                <div className="sm:hidden"><MenuButton icon={dark ? Sun : Moon} label={dark ? t('Light mode') : t('Dark mode')} onClick={toggleTheme} /></div>
                 {canOpen('settings') && <MenuButton icon={Settings} label="Workspace settings" onClick={() => go('/settings')} />}
-                <button onClick={() => { logout(); navigate('/'); }} className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold text-[#4F46E5] transition hover:bg-indigo-50"><LogOut className="h-4 w-4" /> Sign out securely</button>
+                <button onClick={() => { logout(); navigate('/'); }} className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold text-[#15151A] transition hover:bg-[#F5F5F7]"><LogOut className="h-4 w-4" /> Sign out securely</button>
               </div>
             )}
           </div>
@@ -179,9 +177,9 @@ const TopBar = () => {
   );
 };
 
-const ResultGroup = ({ title, icon: Icon, children }) => <div><p className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-bold uppercase tracking-[0.12em] text-slate-400"><Icon className="h-3 w-3" />{title}</p><div className="space-y-0.5">{children}</div></div>;
-const ResultButton = ({ title, copy, onClick }) => <button onClick={onClick} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-slate-50"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-[12px] font-bold text-[#4F46E5]">{title?.[0]}</span><span><span className="block text-[13px] font-semibold text-slate-700">{title}</span><span className="block text-[12px] text-slate-400">{copy}</span></span></button>;
-const MenuButton = ({ icon: Icon, label, onClick }) => <button onClick={onClick} className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"><Icon className="h-4 w-4" />{label}</button>;
+const ResultGroup = ({ title, icon: Icon, children }) => <div><p className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-[#8E8E98]"><Icon className="h-3 w-3" />{title}</p><div className="space-y-0.5">{children}</div></div>;
+const ResultButton = ({ title, copy, onClick }) => <button onClick={onClick} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-[#F5F5F7]"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#ECEAFD] text-[12px] font-bold text-[#3A3A44]">{title?.[0]}</span><span><span className="block text-[13px] font-semibold text-[#15151A]">{title}</span><span className="block text-[12px] text-[#8E8E98]">{copy}</span></span></button>;
+const MenuButton = ({ icon: Icon, label, onClick }) => <button onClick={onClick} className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#3A3A44] transition hover:bg-[#F5F5F7] hover:text-[#15151A]"><Icon className="h-4 w-4" />{label}</button>;
 
 // Page title = the menu label of the exact screen; the section (parent menu) shows above it.
 const getPageTitle = (pathname) => {
