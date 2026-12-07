@@ -4,7 +4,8 @@ import {
   Wallet, FileText, ClipboardList, BookOpen, CalendarDays, Boxes, Receipt,
   Bell, Bus, MessageSquare, UserCheck, HelpCircle, BadgeDollarSign,
   Fingerprint, Building2, Settings, TicketCheck, Smartphone, Library, BedDouble, Award,
-  IdCard, Landmark, Images, ListChecks, MessageSquareHeart, LifeBuoy
+  IdCard, Landmark, Images, ListChecks, MessageSquareHeart, LifeBuoy,
+  MessagesSquare, CalendarClock, NotebookPen, ClipboardCheck
 } from 'lucide-react';
 
 // Sidebar navigation config
@@ -165,7 +166,11 @@ export const NAV_ITEMS = [
       { label: 'Consolidated Reports', path: '/multi-branch/reports' },
     ],
   },
+  { key: 'approvals', label: 'Approvals', icon: ClipboardCheck, path: '/approvals' },
   { key: 'parent_center', label: 'Parent App Center', icon: Smartphone, path: '/parent-center' },
+  { key: 'parent_messages', label: 'Parent Messages', icon: MessagesSquare, path: '/parent-messages' },
+  { key: 'ptm', label: 'PTM Slots', icon: CalendarClock, path: '/ptm' },
+  { key: 'class_diary', label: 'Class Diary', icon: NotebookPen, path: '/class-diary' },
   { key: 'compliance', label: 'Compliance (APAAR · UDISE+)', icon: Landmark, path: '/compliance' },
   { key: 'certificates', label: 'Certificates', icon: Award, path: '/certificates' },
   { key: 'idcards', label: 'ID Cards', icon: IdCard, path: '/id-cards' },

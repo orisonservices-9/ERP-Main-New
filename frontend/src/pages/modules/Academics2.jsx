@@ -25,7 +25,7 @@ export const QuestionBank = () => {
     <Layout>
       <PageTitle title="Question Bank" subtitle="Curate reusable questions across subjects."
         actions={<><Btn variant="outline" icon={Download} onClick={exportCSV}>Export</Btn><Btn icon={Plus} onClick={() => setAdding(true)}>Add Question</Btn></>} />
-      {notice && <div className="mb-5 flex items-center justify-between rounded-xl border border-green-100 bg-green-50 px-4 py-3 text-[14px] text-green-700"><span className="flex items-center gap-2"><CheckCircle className="w-4 h-4" />{notice}</span><button onClick={() => setNotice('')}><X className="w-4 h-4" /></button></div>}
+      {notice && <div className="mb-5 flex items-center justify-between rounded-xl border border-green-100 bg-green-50 px-4 py-3 text-[14px] text-green-700"><span className="flex items-center gap-2"><CheckCircle className="w-4 h-4" />{notice}</span><button aria-label="Close" onClick={() => setNotice('')}><X className="w-4 h-4" /></button></div>}
       {adding && <Card title="Add a reusable question" subtitle="Create it once, then use it in any future exam." className="mb-6">
         <form onSubmit={addQuestion} className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <textarea required value={draft.q} onChange={(e) => setDraft({ ...draft, q: e.target.value })} placeholder="Type the question" className="md:col-span-3 min-h-20 rounded-lg border border-gray-200 p-3 text-[14px] focus:outline-none focus:ring-2 focus:ring-indigo-100" />

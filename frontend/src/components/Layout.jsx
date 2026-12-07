@@ -5,13 +5,13 @@ import CommandPalette from './CommandPalette';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { SetupReminderBar } from './SetupChecklist';
+import LayoutClassic from './LayoutClassic';
+import { useUiStyle } from '../uiStyle';
 
-const Layout = ({ children, showTopBar = true }) => {
+const SoftLayout = ({ children, showTopBar = true }) => {
   const { auth } = useAuth();
   const { pathname } = useLocation();
   const showSetupBar = auth?.role === 'admin' && pathname !== '/dashboard';
-  // Warm off-white sidebar (login-screen palette) on every Admin screen.
-  const warmTheme = auth?.role === 'admin';
   const [serverStatus, setServerStatus] = useState({ online: true, detail: '' });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem('orison_sidebar_collapsed') === '1'; } catch { return false; } });
@@ -34,10 +34,12 @@ const Layout = ({ children, showTopBar = true }) => {
   }, []);
 
   return (
-    <div className={`flex min-h-screen bg-[#F7F8FC] ${warmTheme ? 'orison-warm' : ''}`}>
+    // Soft frame for every school login: grey page, light sidebar, white rounded work panel.
+    <div className="orison-soft min-h-screen bg-[#E7E7EA] lg:p-3">
+      <div className="flex min-h-screen bg-[#F3F3F5] lg:min-h-[calc(100vh-1.5rem)] lg:rounded-[30px] lg:p-2.5">
       <Sidebar collapsed={collapsed} mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} onToggleCollapse={toggleCollapse} />
       <CommandPalette />
-      <main className="flex-1 min-w-0 flex flex-col bg-[radial-gradient(circle_at_92%_2%,_rgba(99,102,241,0.13),_transparent_25%),radial-gradient(circle_at_48%_100%,_rgba(45,212,191,0.08),_transparent_28%),#F8FAFF]">
+      <main className="flex min-w-0 flex-1 flex-col bg-white lg:rounded-[24px] lg:border lg:border-[#EAEAEE] lg:shadow-[0_1px_2px_rgba(16,16,24,0.04)]">
         {showTopBar && <TopBar />}
         {!serverStatus.online && (
           <div className="mx-4 mt-5 sm:mx-6 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-amber-950 shadow-sm sm:flex-row sm:items-center sm:justify-between lg:mx-8">
@@ -56,10 +58,14 @@ const Layout = ({ children, showTopBar = true }) => {
             </button>
           </div>
         )}
-        <div className="flex-1 px-4 pb-14 pt-6 sm:px-6 lg:px-8">{showSetupBar && <SetupReminderBar />}{children}</div>
+        <div className="flex-1 px-4 pb-14 pt-5 sm:px-6 lg:px-7">{showSetupBar && <SetupReminderBar />}{children}</div>
       </main>
+      </div>
     </div>
   );
 };
+
+// Minimal and Custom share the soft shell; Classic brings back the earlier colourful one.
+const Layout = (props) => (useUiStyle().style === 'classic' ? <LayoutClassic {...props} /> : <SoftLayout {...props} />);
 
 export default Layout;

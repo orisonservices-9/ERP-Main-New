@@ -4,6 +4,7 @@ import Layout from '../components/Layout';
 import { Badge, Btn, Card, PageTitle, Table } from '../components/Shared';
 import api from '../api';
 import { useAuth } from '../context/AuthContext';
+import { ListSkeleton } from '../components/Skeletons';
 import {
   Activity, ArrowRight, BadgeCheck, BellRing, BookOpenCheck, BusFront,
   Check, CheckCircle2, Clock3, CreditCard, Headphones,
@@ -245,7 +246,7 @@ const ParentAppCenter = () => {
       {(message || error) && (
         <div className={`mb-5 flex items-center justify-between rounded-2xl border px-4 py-3 text-[13px] ${error ? 'border-indigo-100 bg-indigo-50 text-indigo-700' : 'border-emerald-100 bg-emerald-50 text-emerald-700'}`}>
           <span className="flex items-center gap-2">{error ? <XCircle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}{error || message}</span>
-          <button onClick={() => { setError(''); setMessage(''); }}><X className="h-4 w-4" /></button>
+          <button aria-label="Close" onClick={() => { setError(''); setMessage(''); }}><X className="h-4 w-4" /></button>
         </div>
       )}
 
@@ -259,7 +260,7 @@ const ParentAppCenter = () => {
         </div>
       </div>
 
-      {loading ? <div className="flex justify-center py-24"><Loader2 className="h-8 w-8 animate-spin text-[#4F46E5]" /></div> : <>
+      {loading ? <ListSkeleton /> : <>
         {active === 'overview' && <Overview data={data} pendingPayments={pendingPayments} openSupport={openSupport} onOpen={setActive} />}
         {active === 'payments' && <Payments items={data.payments} saving={saving} onReview={reviewPayment} />}
         {active === 'support' && <Support items={data.support} saving={saving} onUpdate={updateSupport} />}

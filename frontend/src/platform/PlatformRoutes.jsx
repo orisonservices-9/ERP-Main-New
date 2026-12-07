@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Camera, Check, Home, ImagePlus, LocateFixed, MapPin, Navigation, Pencil, Route as RouteIcon, Trash2, Users } from 'lucide-react';
+import { Check, Home, LocateFixed, MapPin, Navigation, Pencil, Route as RouteIcon, Trash2, Users } from 'lucide-react';
 import pApi, { errText } from './platformApi';
 import useFetch from './useFetch';
 import { usePlatform } from './platformContext';
@@ -65,38 +65,16 @@ export const LocationCard = ({ lead, save }) => {
 // ---------------------------------------------------------------- photos taken at the school
 export const PhotosCard = ({ lead, onChanged }) => {
   const { user, can } = usePlatform();
-  const camera = useRef(null); const gallery = useRef(null);
-  const [caption, setCaption] = useState('');
-  const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(null);
-  const isOwner = can('*');
   const mine = (p) => can('schools:create') || (p.by_id === user.id && !p.activity_id);
-  const upload = async (list) => {
-    const files = Array.from(list || []); if (!files.length) return;
-    setBusy(true); let done = 0;
-    for (const file of files) {
-      const form = new FormData(); form.append('file', file); form.append('caption', caption);
-      try { await pApi.post(`/leads/${lead.id}/photos`, form); done += 1; } catch (err) { notify(`${file.name}: ${errText(err)}`, 'error'); }
-    }
-    setBusy(false); setCaption('');
-    if (camera.current) camera.current.value = ''; if (gallery.current) gallery.current.value = '';
-    if (done) { notify(`${done} ${done === 1 ? 'photo' : 'photos'} added`, 'success'); onChanged(); }
-  };
   const remove = async (p) => {
     if (!(await askConfirm('Delete this photo? It cannot be brought back.'))) return;
     try { await pApi.delete(`/leads/${lead.id}/photos/${p.id}`); notify('Photo deleted', 'success'); setOpen(null); onChanged(); } catch (err) { notify(errText(err), 'error'); }
   };
   return (
-    <Card title={`Photos from the school${lead.photos.length ? ` (${lead.photos.length})` : ''}`}>
-      {!isOwner && <div className="flex flex-wrap items-end gap-3">
-        <div className="min-w-[200px] flex-1"><Field label="What is it a photo of? (optional)"><input value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={200} placeholder="e.g. Front gate, computer lab, signboard" className={inputCls} /></Field></div>
-        <Btn onClick={() => camera.current?.click()} busy={busy}><Camera className="h-4 w-4" />Take a photo</Btn>
-        <Btn variant="ghost" onClick={() => gallery.current?.click()} disabled={busy}><ImagePlus className="h-4 w-4" />Choose photos</Btn>
-        <input ref={camera} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => upload(e.target.files)} data-testid="photo-camera" />
-        <input ref={gallery} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => upload(e.target.files)} data-testid="photo-gallery" />
-      </div>}
-      {lead.photos.length === 0 ? <p className="mt-4 rounded-xl border border-dashed border-[#D8D3C6] px-4 py-6 text-center text-[13.5px] text-[#6B7080]">No photos yet. A photo of the school gate or signboard proves the visit and helps whoever goes next.</p> : (
-        <ul className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+    <Card title={`Visit photos${lead.photos.length ? ` (${lead.photos.length})` : ''}`}>
+      {lead.photos.length === 0 ? <p className="rounded-xl border border-dashed border-[#D8D3C6] px-4 py-6 text-center text-[13.5px] text-[#6B7080]">No photos yet. Photos are added when you log a visit, under “Proof of the visit and travel”.</p> : (
+        <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
           {lead.photos.map((p) => (
             <li key={p.id}>
               <button type="button" onClick={() => setOpen(p)} className="group relative block aspect-square w-full overflow-hidden rounded-xl border border-[#E2DDD1] bg-[#F4F1EA]" aria-label={`Open photo ${p.caption || ''}`}>

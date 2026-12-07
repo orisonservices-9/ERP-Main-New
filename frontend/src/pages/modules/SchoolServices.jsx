@@ -8,6 +8,7 @@ import {
 import Layout from '../../components/Layout';
 import { askConfirm, notify } from '../../components/AppFeedback';
 import api from '../../api';
+import { CertificateRequestsPanel, OutpassRequestsPanel, SurveyAnswersButton } from './ConnectedFlows';
 
 /* =========================================================================
  * School services — Compliance, Certificates, ID cards, Consent forms,
@@ -470,6 +471,7 @@ export const Certificates = () => {
           { label: 'Bonafide', value: register.items.filter((r) => r.type === 'Bonafide Certificate').length },
           { label: 'This month', value: register.items.filter((r) => r.issued_on.slice(0, 7) === today().slice(0, 7)).length },
         ]} />
+      <CertificateRequestsPanel />
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-5">
         {CERT_TYPES.map((c) => { const Icon = c.icon; const on = c.type === type; return (
           <button key={c.type} onClick={() => setType(c.type)} className={cx('group rounded-2xl border bg-white p-4 text-left transition', on ? 'border-transparent ring-2 ring-indigo-500 shadow-lg shadow-indigo-100' : 'border-slate-100 hover:-translate-y-0.5 hover:shadow-md')}>
@@ -776,6 +778,7 @@ export const Hostel = () => {
         text="See every room and bed at a glance, allocate students, and keep wardens and parents in sync. Parents see room details and request outpasses in the app."
         actions={<><DeviceNote /><HeroBtn light icon={Plus} onClick={() => setAdding(true)}>Add room</HeroBtn></>}
         stats={[{ label: 'Rooms', value: rooms.items.length }, { label: 'Beds', value: capacity }, { label: 'Occupied', value: occupied }, { label: 'Occupancy', value: `${pct(occupied, capacity)}%` }]} />
+      <OutpassRequestsPanel />
       <div className="mb-5 flex flex-wrap gap-2">
         {['', ...blocks].map((b) => <button key={b || 'all'} onClick={() => setBlockFilter(b)} className={cx('rounded-full px-4 py-2 text-[14px] font-semibold', blockFilter === b ? 'bg-indigo-600 text-white shadow' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50')}>{b || 'All blocks'}</button>)}
       </div>
@@ -932,6 +935,7 @@ export const Surveys = () => {
               <div className="flex items-start justify-between gap-3"><p className="font-poppins text-[17px] font-bold text-slate-900">{s.title}</p><Chip tone={s.status === 'Live' ? 'green' : 'slate'}>{s.status}</Chip></div>
               <p className="mt-1 text-[13px] text-slate-500">{s.audience} · {s.questions.length} questions · {fmtDate(s.created_on)}</p>
               <div className="mt-4 rounded-2xl bg-slate-50 p-4"><p className="font-poppins text-[28px] font-bold text-slate-900">{s.responses || 0}</p><p className="text-[13px] text-slate-500">responses so far</p></div>
+              <div className="mt-3"><SurveyAnswersButton survey={s} /></div>
               <div className="mt-4 flex gap-2"><Btn variant="outline" className="flex-1" onClick={() => surveys.update(s.id, { status: s.status === 'Live' ? 'Closed' : 'Live' })}>{s.status === 'Live' ? 'Close survey' : 'Reopen'}</Btn><button aria-label="Delete survey" onClick={async () => { if (await askConfirm(`Delete “${s.title}”?`)) surveys.remove(s.id); }} className="rounded-xl border border-slate-200 px-3 text-slate-400 hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button></div>
             </div>
           ))}

@@ -3,6 +3,7 @@ import { Bug, CheckCircle2, ChevronDown, CircleHelp, Clock3, Headset, Hourglass,
 import Layout from '../components/Layout';
 import { notify } from '../components/AppFeedback';
 import api from '../api';
+import { getCustom, getUiStyle, readableAccent, useUiStyle } from '../uiStyle';
 
 // The staff help desk: every login can ask the Orison team for help or report an error.
 // Same design as the Help desk in the Orison parent app.
@@ -12,7 +13,9 @@ const SERVICES = [
   { type: 'Suggestion', icon: Lightbulb, color: '#07966C', title: 'Suggest an idea', sub: 'Tell us what would make Orison better', form: 'Share an improvement', formSub: 'What should work differently, or what is missing?' },
 ];
 const PRIORITY = { Low: '#07966C', Normal: '#8A43C6', Urgent: '#D14A45' };
-const statusStyle = (status) => (status === 'Resolved' || status === 'Closed' ? '#07966C' : status === 'Waiting for school' ? '#3157C8' : '#D57912');
+// Classic keeps the colourful tones; Minimal uses ink and Custom uses the school colour (Settings > Appearance).
+const tone = (hex) => { const look = getUiStyle(); return look === 'classic' ? hex : look === 'custom' ? readableAccent(getCustom().accent) : '#15151A'; };
+const statusStyle = (status) => tone(status === 'Resolved' || status === 'Closed' ? '#07966C' : status === 'Waiting for school' ? '#3157C8' : '#D57912');
 const statusText = (status) => (status === 'Waiting for school' ? 'Needs your reply' : status);
 const when = (iso) => {
   const d = new Date(`${iso}Z`);
@@ -65,7 +68,7 @@ const RequestCard = ({ item, open, onToggle, onChanged }) => {
   return (
     <div className={`mb-3 rounded-[20px] border bg-white p-4 transition ${item.status === 'Waiting for school' ? 'border-[#3157C8]/40' : 'border-slate-200'}`}>
       <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-2.5 text-left">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ background: `${svc.color}17`, color: svc.color }}><Icon className="h-5 w-5" /></span>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ background: `${tone(svc.color)}17`, color: tone(svc.color) }}><Icon className="h-5 w-5" /></span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[14px] font-bold text-slate-900">{item.subject}</span>
           <span className="block truncate text-[12px] text-slate-500">{item.type} · {item.id}{item.feature_label ? ` · ${item.feature_label}` : ''}</span>
@@ -104,6 +107,7 @@ const RequestCard = ({ item, open, onToggle, onChanged }) => {
 };
 
 const SupportDesk = () => {
+  useUiStyle(); // re-colour when the look changes
   const [meta, setMeta] = useState(null);
   const [list, setList] = useState(null);
   const [service, setService] = useState(0);
@@ -139,7 +143,7 @@ const SupportDesk = () => {
   return (
     <Layout>
       <div className="mx-auto max-w-3xl pb-10" data-testid="support-desk">
-        <div className="mb-5 flex items-center gap-3.5 rounded-[27px] p-5 text-white shadow-[0_11px_24px_rgba(69,70,139,0.23)]" style={{ background: 'linear-gradient(135deg,#1E2440,#3E4389,#7850B5)' }}>
+        <div className="mb-5 flex items-center gap-3.5 rounded-[27px] bg-[linear-gradient(135deg,#1E2440,#3E4389,#7850B5)] p-5 text-white shadow-[0_11px_24px_rgba(69,70,139,0.23)]" >
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/10"><Headset className="h-7 w-7" /></span>
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-white/60">Orison support</p>
@@ -156,8 +160,8 @@ const SupportDesk = () => {
             {SERVICES.map((s, i) => {
               const Icon = s.icon; const on = service === i;
               return (
-                <button key={s.type} type="button" onClick={() => setService(i)} aria-pressed={on} className="rounded-[19px] border p-3.5 text-left transition" style={{ borderColor: on ? s.color : '#E1E3E8', background: on ? `${s.color}14` : '#fff', borderWidth: on ? 1.5 : 1 }}>
-                  <span className="mb-2.5 flex items-center justify-between"><span className="flex h-9 w-9 items-center justify-center rounded-[11px]" style={{ background: `${s.color}1A`, color: s.color }}><Icon className="h-5 w-5" /></span><span className="h-4 w-4 rounded-full border-2" style={{ borderColor: on ? s.color : '#B4BBC4', background: on ? s.color : 'transparent', boxShadow: on ? 'inset 0 0 0 3px #fff' : 'none' }} /></span>
+                <button key={s.type} type="button" onClick={() => setService(i)} aria-pressed={on} className="rounded-[19px] border p-3.5 text-left transition" style={{ borderColor: on ? tone(s.color) : '#E1E3E8', background: on ? `${tone(s.color)}14` : '#fff', borderWidth: on ? 1.5 : 1 }}>
+                  <span className="mb-2.5 flex items-center justify-between"><span className="flex h-9 w-9 items-center justify-center rounded-[11px]" style={{ background: `${tone(s.color)}1A`, color: tone(s.color) }}><Icon className="h-5 w-5" /></span><span className="h-4 w-4 rounded-full border-2" style={{ borderColor: on ? tone(s.color) : '#B4BBC4', background: on ? tone(s.color) : 'transparent', boxShadow: on ? 'inset 0 0 0 3px #fff' : 'none' }} /></span>
                   <p className="text-[13.5px] font-bold text-slate-900">{s.title}</p>
                   <p className="mt-0.5 text-[11.5px] leading-snug text-slate-500">{s.sub}</p>
                 </button>
@@ -165,7 +169,7 @@ const SupportDesk = () => {
             })}
           </div>
 
-          <FormShell color={svc.color} icon={svc.icon} title={svc.form} subtitle={svc.formSub}>
+          <FormShell color={tone(svc.color)} icon={svc.icon} title={svc.form} subtitle={svc.formSub}>
             <div className="grid gap-3.5 sm:grid-cols-2">
               <label className="block"><span className="mb-1 block text-[12.5px] font-bold text-slate-700">Where is it?</span>
                 <select value={form.category} onChange={set('category')} className={field}>{meta.categories.map((c) => <option key={c}>{c}</option>)}</select></label>
@@ -176,7 +180,7 @@ const SupportDesk = () => {
             <div className="grid grid-cols-3 gap-2">
               {meta.priorities.map((p) => {
                 const on = form.priority === p;
-                return <button key={p} type="button" onClick={() => setForm((f) => ({ ...f, priority: p }))} aria-pressed={on} className="rounded-xl border py-2 text-[12px] font-extrabold transition" style={{ borderColor: on ? PRIORITY[p] : '#E1E3E8', background: on ? `${PRIORITY[p]}1A` : '#F8F9FB', color: on ? PRIORITY[p] : '#64748B' }}>{p}</button>;
+                return <button key={p} type="button" onClick={() => setForm((f) => ({ ...f, priority: p }))} aria-pressed={on} className="rounded-xl border py-2 text-[12px] font-extrabold transition" style={{ borderColor: on ? tone(PRIORITY[p]) : '#E1E3E8', background: on ? `${tone(PRIORITY[p])}1A` : '#F8F9FB', color: on ? tone(PRIORITY[p]) : '#64748B' }}>{p}</button>;
               })}
             </div>
             <label className="mt-4 block"><span className="mb-1 block text-[12.5px] font-bold text-slate-700">Short title</span>
@@ -189,16 +193,16 @@ const SupportDesk = () => {
             )}
             <label className="mt-3.5 block"><span className="mb-1 block text-[12.5px] font-bold text-slate-700">Which screen were you on? <span className="font-medium text-slate-400">(optional)</span></span>
               <input value={form.page} onChange={set('page')} maxLength={200} placeholder="e.g. Fee Management > Collect Fee" className={field} /></label>
-            <button type="button" onClick={submit} disabled={busy} className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl text-[14px] font-bold text-white transition disabled:opacity-60" style={{ background: svc.color }}>
+            <button type="button" onClick={submit} disabled={busy} className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl text-[14px] font-bold text-white transition disabled:opacity-60" style={{ background: tone(svc.color) }}>
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <TicketCheck className="h-[18px] w-[18px]" />}Raise support ticket
             </button>
           </FormShell>
 
           <h2 className="mb-3 mt-7 font-poppins text-[18px] font-extrabold text-slate-900">Support overview</h2>
           <div className="grid grid-cols-3 gap-2.5">
-            <Summary icon={Clock3} value={list?.counts.active ?? 0} label="Active" color="#D57912" />
-            <Summary icon={Hourglass} value={list?.counts.waiting ?? 0} label="Needs your reply" color="#3157C8" />
-            <Summary icon={CheckCircle2} value={list?.counts.resolved ?? 0} label="Resolved" color="#07966C" />
+            <Summary icon={Clock3} value={list?.counts.active ?? 0} label="Active" color={tone('#D57912')} />
+            <Summary icon={Hourglass} value={list?.counts.waiting ?? 0} label="Needs your reply" color={tone('#3157C8')} />
+            <Summary icon={CheckCircle2} value={list?.counts.resolved ?? 0} label="Resolved" color={tone('#07966C')} />
           </div>
 
           <div className="mb-3 mt-7 flex items-end justify-between"><h2 className="font-poppins text-[18px] font-extrabold text-slate-900">Your requests</h2><span className="text-[12px] text-slate-500">{list?.items.length ?? 0} total</span></div>

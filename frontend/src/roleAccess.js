@@ -13,6 +13,7 @@ export const ROLE_ACCESS = {
       '/teaching/performance',
     ],
     attendance: ['/attendance/reports'],
+    biometric: ['/biometric'],
     teachers: ['/teachers/allocations'],
     collections: ['/collections'],
     marks: ['/marks/results', '/marks/report-card'],
@@ -27,6 +28,10 @@ export const ROLE_ACCESS = {
     consents: ['/consents'],
     events: ['/events'],
     surveys: ['/surveys'],
+    approvals: ['/approvals'],
+    parent_messages: ['/parent-messages'],
+    ptm: ['/ptm'],
+    class_diary: ['/class-diary'],
   },
   academic_coordinator: {
     dashboard: ['/dashboard'],
@@ -44,6 +49,9 @@ export const ROLE_ACCESS = {
     consents: ['/consents'],
     surveys: ['/surveys'],
     notifications: ['/notifications', '/notifications/send'],
+    parent_messages: ['/parent-messages'],
+    ptm: ['/ptm'],
+    class_diary: ['/class-diary'],
   },
   fee_manager: {
     dashboard: ['/dashboard'],
@@ -56,6 +64,7 @@ export const ROLE_ACCESS = {
     expenses: ['/expenses', '/expenses/record', '/expenses/register', '/expenses/reports'],
     hr: ['/hr-payroll'],
     notifications: ['/notifications', '/notifications/send'],
+    parent_messages: ['/parent-messages'],
   },
   teacher: {
     dashboard: ['/dashboard'],
@@ -67,6 +76,9 @@ export const ROLE_ACCESS = {
     leave: ['/leave/apply'],
     consents: ['/consents'],
     notifications: ['/notifications'],
+    parent_messages: ['/parent-messages'],
+    ptm: ['/ptm'],
+    class_diary: ['/class-diary'],
   },
   stock_manager: {
     dashboard: ['/dashboard'],

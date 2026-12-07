@@ -36,12 +36,12 @@ body {
 /* Custom scrollbar for sidebar */
 .sidebar-scroll::-webkit-scrollbar { width: 5px; }
 .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
-.sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.35); border-radius: 10px; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(16,16,24,0.14); border-radius: 10px; }
 
-::selection { background: rgba(99, 102, 241, 0.20); color: #312E81; }
+::selection { background: rgba(16, 16, 24, 0.12); color: #15151A; }
 button, a { -webkit-tap-highlight-color: transparent; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-    outline: 2px solid rgba(99, 102, 241, 0.50);
+    outline: 2px solid rgba(16, 16, 24, 0.55);
     outline-offset: 2px;
 }
 
@@ -50,8 +50,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 html { scroll-behavior: smooth; }
 input, select, textarea { font-family: inherit; }
 table tbody tr { transition: background-color 160ms ease, transform 160ms ease; }
-table tbody tr:hover { background: rgba(248, 250, 252, 0.88); }
-table tbody td { border-bottom-color: rgba(226, 232, 240, 0.7); }
+table tbody tr:hover { background: #FAFAFB; }
+table tbody td { border-bottom-color: #F0F0F3; }
 @keyframes premium-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 main > div:last-child > * { animation: premium-rise 280ms ease-out both; }
 
@@ -101,11 +101,8 @@ html[lang="hi"] body { font-family: 'Inter', 'Noto Sans Devanagari', system-ui, 
 table :is(th, td):first-child:not([class*="px-"]):not([class*="pl-"]) { padding-left: 1.5rem; }
 table :is(th, td):last-child:not([class*="px-"]):not([class*="pr-"]) { padding-right: 1.5rem; }
 table tbody tr { transition: background-color .15s; }
-table tbody tr:hover { background-color: rgba(238, 242, 255, 0.45); }
-/* Buttons placed on the indigo page banner */
-.orison-hero-actions button:not([class*="from-"]) { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.2); }
-.orison-hero-actions button:not([class*="from-"]):hover { background: rgba(255,255,255,.18); color: #fff; }
-.orison-hero-actions button[class*="from-"] { background-image: none; background: #fff; color: #4338CA; }
+table tbody tr:hover { background-color: #FAFAFB; }
+/* Page title actions sit on white now (the old indigo banner is gone), so they keep their own button styles. */
 
 /* ---------- Warm sidebar (same palette as the login screen) ----------
    Applied only on the Admin dashboard for now (see Layout.jsx `warmTheme`). The main area keeps its normal look.
@@ -180,3 +177,60 @@ table tbody tr:hover { background-color: rgba(238, 242, 255, 0.45); }
   box-shadow: 0 1px 0 rgba(15,23,42,0.04), 0 6px 16px -10px rgba(15,23,42,0.18) !important; }
 .orison-warm main :is(.rounded-2xl, .rounded-3xl, [class*="rounded-[2"]):is(.bg-white, [class*="bg-white/9"], [class*="from-white"]):hover { border-color: #C9CEDA !important; }
 .orison-warm header > div { border-radius: 14px !important; border: 1px solid #DFE2EA !important; box-shadow: 0 1px 0 rgba(15,23,42,0.04) !important; }
+
+
+/* ---------- Appearance (Settings > Appearance, see uiStyle.js) ----------
+   Minimal uses these defaults. Custom overrides them on <html> with the school's colour and gradient. */
+:root {
+  --ui-accent: #15151A; --ui-accent-hover: #000000; --ui-accent-soft: #F3F3F5;
+  --ui-active-bg: #FFFFFF; --ui-active-text: #15151A;
+  --ui-banner: #ECEAFD; --ui-banner-text: #15151A; --ui-banner-muted: #55555F; --ui-banner-good: #1E6B3E;
+  --ui-banner-chip: rgba(255,255,255,0.75); --ui-banner-line: rgba(21,21,26,0.08); --ui-banner-border: #E2DEFA;
+}
+html.ui-custom { --ui-banner-good: var(--ui-banner-text); }
+/* Custom: stat tiles can follow the school colour instead of the pastel mix */
+html.ui-custom.ui-tiles-accent .ui-stat-tile { background-color: var(--ui-accent-soft) !important; }
+
+/* Classic: the earlier colourful look (rules the minimal restyle replaced) */
+html.ui-classic .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.35); }
+html.ui-classic ::selection { background: rgba(99, 102, 241, 0.20); color: #312E81; }
+html.ui-classic table tbody tr:hover { background-color: rgba(238, 242, 255, 0.45); }
+html.ui-classic .orison-hero-actions button:not([class*="from-"]) { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.2); }
+html.ui-classic .orison-hero-actions button:not([class*="from-"]):hover { background: rgba(255,255,255,.18); color: #fff; }
+html.ui-classic .orison-hero-actions button[class*="from-"] { background-image: none; background: #fff; color: #4338CA; }
+
+/* ---------- Soft school theme (all school logins, see Layout.jsx `orison-soft`) ----------
+   Grey page #E7E7EA · sidebar #F3F3F5 · white panel · ink #15151A · muted #8E8E98 · line #ECECEF
+   Brings older screens that use their own card and button classes in line with the shared components. */
+.orison-soft { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+.orison-soft main .font-poppins { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: -0.01em; }
+/* White cards: one soft edge, no heavy shadow, rounder corners */
+.orison-soft main :is(.rounded-2xl, .rounded-3xl, [class*="rounded-[2"]):is(.bg-white, [class*="bg-white/9"], [class*="bg-white/8"]) {
+  border-radius: 20px; border-color: #ECECEF; --tw-ring-color: #ECECEF; box-shadow: none; }
+/* Indigo gradient buttons on older screens become the black pill used by the shared button */
+.orison-soft main :is(button, a)[class*="from-[#4F46E5]"] {
+  background-image: none !important; background-color: var(--ui-accent) !important; color: #fff !important;
+  border-radius: 9999px !important; box-shadow: 0 6px 14px -6px rgba(16,16,24,0.45) !important; }
+.orison-soft main :is(button, a)[class*="from-[#4F46E5]"]:hover { background-color: var(--ui-accent-hover) !important; transform: none; }
+/* Inputs and selects: neutral focus ring */
+.orison-soft main :is(input, select, textarea):focus { --tw-ring-color: rgba(16,16,24,0.06); border-color: #CFCFD6; }
+/* Dark indigo banners on older screens become soft lavender panels with dark text (reference style) */
+.orison-soft main :is([class*="bg-gradient-to-"]:is([class*="from-[#0"], [class*="from-[#1"], [class*="from-[#2"], [class*="from-slate-9"], [class*="from-gray-9"], [class*="from-indigo-9"], [class*="from-violet-9"], [class*="from-slate-8"], [class*="via-indigo-9"], [class*="via-slate-9"]), [class*="bg-[linear-gradient"]):is([class*="text-white"]):not(button, a) {
+  background: var(--ui-banner) !important; color: var(--ui-banner-text) !important;
+  box-shadow: none !important; border: 1px solid var(--ui-banner-border);
+  --ui-ib-muted: var(--ui-banner-muted); --ui-ib-chip: var(--ui-banner-chip); }
+/* Banners stay compact on laptop screens: calmer headline and number sizes */
+.orison-soft main :is([class*="bg-gradient-to-"]:is([class*="from-[#0"], [class*="from-[#1"], [class*="from-[#2"], [class*="from-slate-9"], [class*="from-gray-9"], [class*="from-indigo-9"], [class*="from-violet-9"], [class*="from-slate-8"], [class*="via-indigo-9"], [class*="via-slate-9"]), [class*="bg-[linear-gradient"]):is([class*="text-white"]):not(button, a) :is(h1, h2) { font-size: clamp(20px, 1.15rem + 0.5vw, 26px) !important; line-height: 1.2 !important; letter-spacing: -0.02em; }
+.orison-soft main :is([class*="bg-gradient-to-"]:is([class*="from-[#0"], [class*="from-[#1"], [class*="from-[#2"], [class*="from-slate-9"], [class*="from-gray-9"], [class*="from-indigo-9"], [class*="from-violet-9"], [class*="from-slate-8"], [class*="via-indigo-9"], [class*="via-slate-9"]), [class*="bg-[linear-gradient"]):is([class*="text-white"]):not(button, a) [class*="text-[58px]"], .orison-soft main :is([class*="bg-gradient-to-"]:is([class*="from-[#0"], [class*="from-[#1"], [class*="from-[#2"], [class*="from-slate-9"], [class*="from-gray-9"], [class*="from-indigo-9"], [class*="from-violet-9"], [class*="from-slate-8"], [class*="via-indigo-9"], [class*="via-slate-9"]), [class*="bg-[linear-gradient"]):is([class*="text-white"]):not(button, a) [class*="text-5xl"], .orison-soft main :is([class*="bg-gradient-to-"]:is([class*="from-[#0"], [class*="from-[#1"], [class*="from-[#2"], [class*="from-slate-9"], [class*="from-gray-9"], [class*="from-indigo-9"], [class*="from-violet-9"], [class*="from-slate-8"], [class*="via-indigo-9"], [class*="via-slate-9"]), [class*="bg-[linear-gradient"]):is([class*="text-white"]):not(button, a) [class*="text-6xl"] { font-size: 40px !important; }
+.orison-soft main :is([class*="bg-gradient-to-"]:is([class*="from-[#0"], [class*="from-[#1"], [class*="from-[#2"], [class*="from-slate-9"], [class*="from-gray-9"], [class*="from-indigo-9"], [class*="from-violet-9"], [class*="from-slate-8"], [class*="via-indigo-9"], [class*="via-slate-9"]), [class*="bg-[linear-gradient"]):is([class*="text-white"]):not(button, a):is(.p-7, .p-8, .p-9, .p-10) { padding: 24px !important; }
+.orison-soft main :is([class*="bg-gradient-to-"]:is([class*="from-[#0"], [class*="from-[#1"], [class*="from-[#2"], [class*="from-slate-9"], [class*="from-gray-9"], [class*="from-indigo-9"], [class*="from-violet-9"], [class*="from-slate-8"], [class*="via-indigo-9"], [class*="via-slate-9"]), [class*="bg-[linear-gradient"]):is([class*="text-white"]):not(button, a) :is(.mt-7, .mt-8) { margin-top: 1.25rem !important; }
+.orison-soft main :is([class*="bg-gradient-to-"]:is([class*="from-[#0"], [class*="from-[#1"], [class*="from-[#2"], [class*="from-slate-9"], [class*="from-gray-9"], [class*="from-indigo-9"], [class*="from-violet-9"], [class*="from-slate-8"], [class*="via-indigo-9"], [class*="via-slate-9"]), [class*="bg-[linear-gradient"]):is([class*="text-white"]):not(button, a) :is(.mt-5, .mt-6) { margin-top: 0.875rem !important; }
+.orison-soft main :is([class*="bg-gradient-to-"]:is([class*="from-[#0"], [class*="from-[#1"], [class*="from-[#2"], [class*="from-slate-9"], [class*="from-gray-9"], [class*="from-indigo-9"], [class*="from-violet-9"], [class*="from-slate-8"], [class*="via-indigo-9"], [class*="via-slate-9"]), [class*="bg-[linear-gradient"]):is([class*="text-white"]):not(button, a) :is(.my-7, .my-8) { margin-top: 1rem !important; margin-bottom: 1rem !important; }
+.orison-soft main :is([class*="bg-gradient-to-"]:is([class*="from-[#0"], [class*="from-[#1"], [class*="from-[#2"], [class*="from-slate-9"], [class*="from-gray-9"], [class*="from-indigo-9"], [class*="from-violet-9"], [class*="from-slate-8"], [class*="via-indigo-9"], [class*="via-slate-9"]), [class*="bg-[linear-gradient"]):is([class*="text-white"]):not(button, a) .space-y-6 > * + * { margin-top: 1rem !important; }
+/* Solid light boxes inside a banner (date pickers, white tabs, cards) go back to normal dark text */
+.orison-soft main :is(.bg-white, input, select, textarea) { --ui-ib-muted: initial; --ui-ib-chip: initial; }
+.orison-soft main :is([class*="bg-gradient-to-"]:is([class*="from-[#0"], [class*="from-[#1"], [class*="from-[#2"], [class*="from-slate-9"], [class*="from-gray-9"], [class*="from-indigo-9"], [class*="from-violet-9"], [class*="from-slate-8"], [class*="via-indigo-9"], [class*="via-slate-9"]), [class*="bg-[linear-gradient"]):is([class*="text-white"]):not(button, a) :is([class*="text-white"], [class*="text-indigo-1"], [class*="text-indigo-2"], [class*="text-violet-1"], [class*="text-violet-2"], [class*="text-violet-3"], [class*="text-slate-1"], [class*="text-slate-2"], [class*="text-slate-3"]) { color: var(--ui-banner-text) !important; }
+.orison-soft main :is([class*="bg-gradient-to-"]:is([class*="from-[#0"], [class*="from-[#1"], [class*="from-[#2"], [class*="from-slate-9"], [class*="from-gray-9"], [class*="from-indigo-9"], [class*="from-violet-9"], [class*="from-slate-8"], [class*="via-indigo-9"], [class*="via-slate-9"]), [class*="bg-[linear-gradient"]):is([class*="text-white"]):not(button, a) :is([class*="text-white/"], [class*="text-indigo-1"], [class*="text-indigo-2"]):not(h1, h2, h3, strong, b) { color: var(--ui-banner-muted) !important; }
+.orison-soft main :is([class*="bg-gradient-to-"]:is([class*="from-[#0"], [class*="from-[#1"], [class*="from-[#2"], [class*="from-slate-9"], [class*="from-gray-9"], [class*="from-indigo-9"], [class*="from-violet-9"], [class*="from-slate-8"], [class*="via-indigo-9"], [class*="via-slate-9"]), [class*="bg-[linear-gradient"]):is([class*="text-white"]):not(button, a) :is([class*="text-emerald-2"], [class*="text-emerald-3"], [class*="text-cyan-2"], [class*="text-cyan-3"]) { color: var(--ui-banner-good) !important; }
+.orison-soft main :is([class*="bg-gradient-to-"]:is([class*="from-[#0"], [class*="from-[#1"], [class*="from-[#2"], [class*="from-slate-9"], [class*="from-gray-9"], [class*="from-indigo-9"], [class*="from-violet-9"], [class*="from-slate-8"], [class*="via-indigo-9"], [class*="via-slate-9"]), [class*="bg-[linear-gradient"]):is([class*="text-white"]):not(button, a) :is([class~="bg-white/5"], [class~="bg-white/10"], [class~="bg-white/15"], [class~="bg-white/20"], [class~="bg-white/[0.07]"], [class~="bg-white/[0.08]"], [class~="bg-white/[.08]"]) { background-color: var(--ui-banner-chip) !important; }
+.orison-soft main :is([class*="bg-gradient-to-"]:is([class*="from-[#0"], [class*="from-[#1"], [class*="from-[#2"], [class*="from-slate-9"], [class*="from-gray-9"], [class*="from-indigo-9"], [class*="from-violet-9"], [class*="from-slate-8"], [class*="via-indigo-9"], [class*="via-slate-9"]), [class*="bg-[linear-gradient"]):is([class*="text-white"]):not(button, a) :is([class*="border-white/"]) { border-color: var(--ui-banner-line) !important; }
